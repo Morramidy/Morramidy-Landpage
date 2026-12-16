@@ -264,10 +264,15 @@ a, button, summary {
   border: 1px solid #ffffff38;
 }
 
-.motion-toggle {
+.motion-controls {
   position: absolute;
   bottom: calc(100% + 10px);
   right: var(--gutter);
+  display: flex;
+  gap: 6px;
+}
+
+.motion-toggle {
   background: #030407ad;
   color: #eceef4;
 }
@@ -958,11 +963,14 @@ a, button, summary {
     margin-top: 36px;
   }
 
+  .motion-controls {
+    bottom: calc(100% + 3px);
+    right: 10px;
+  }
+
   .motion-toggle {
     width: 30px;
     height: 30px;
-    bottom: calc(100% + 3px);
-    right: 10px;
   }
 
   .section-block {
@@ -1156,7 +1164,7 @@ a, button, summary {
   }
 
   video.hero-motion,
-  .motion-toggle {
+  .motion-controls {
     display: none;
   }
 

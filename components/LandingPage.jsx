@@ -13,6 +13,8 @@ import {
   Play,
   Plus,
   RefreshCw,
+  Volume2,
+  VolumeX,
   Workflow,
   X,
 } from "lucide-react";
@@ -197,11 +199,15 @@ function Header() {
 function HeroMotion() {
   const video = useRef(null);
   const [paused, setPaused] = useState(false);
+  const [muted, setMuted] = useState(true);
   const [still, setStill] = useState(true);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setStill(preference.matches || Boolean(navigator.connection?.saveData));
+    const sync = () => {
+      setStill(preference.matches || Boolean(navigator.connection?.saveData));
+      setMuted(true);
+    };
     sync();
     preference.addEventListener("change", sync);
     return () => preference.removeEventListener("change", sync);
@@ -212,6 +218,12 @@ function HeroMotion() {
   }
 
   const label = paused ? "Retomar animação de fundo" : "Pausar animação de fundo";
+  const soundLabel = muted ? "Ativar som de fundo" : "Silenciar som de fundo";
+
+  function resume() {
+    video.current.play().catch(() => setPaused(true));
+  }
+
   return (
     <>
       <video
@@ -220,26 +232,39 @@ function HeroMotion() {
         src="/assets/motion/ondas.mp4"
         poster="/assets/motion/ondas.webp"
         autoPlay
-        muted
+        muted={muted}
         playsInline
         loop
         aria-hidden="true"
         onPlay={() => setPaused(false)}
         onPause={() => setPaused(true)}
+        onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
         onError={() => setStill(true)}
       />
-      <button
-        className="motion-toggle"
-        type="button"
-        aria-label={label}
-        title={label}
-        onClick={() => {
-          if (video.current.paused) video.current.play().catch(() => setPaused(true));
-          else video.current.pause();
-        }}
-      >
-        {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
-      </button>
+      <div className="motion-controls">
+        <button
+          className="motion-toggle"
+          type="button"
+          aria-label={soundLabel}
+          title={soundLabel}
+          onClick={() => {
+            const clip = video.current;
+            clip.muted = !clip.muted;
+            if (!clip.muted && clip.paused) resume();
+          }}
+        >
+          {muted ? <VolumeX size={16} aria-hidden /> : <Volume2 size={16} aria-hidden />}
+        </button>
+        <button
+          className="motion-toggle"
+          type="button"
+          aria-label={label}
+          title={label}
+          onClick={() => video.current.paused ? resume() : video.current.pause()}
+        >
+          {paused ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />}
+        </button>
+      </div>
     </>
   );
 }
@@ -602,12 +627,23 @@ function Footer() {
   );
 }
 
+function keepOneSoundtrack(event) {
+  const current = event.target;
+  if (current.paused || current.muted || current.volume === 0) return;
+
+  for (const clip of event.currentTarget.querySelectorAll("video")) {
+    if (clip === current) continue;
+    if (clip.classList.contains("hero-motion")) clip.muted = true;
+    else if (!clip.paused) clip.pause();
+  }
+}
+
 export default function LandingPage() {
   return (
     <>
       <a className="skip-link" href="#main">Ir para o conteúdo</a>
       <Header />
-      <main id="main">
+      <main id="main" onPlayCapture={keepOneSoundtrack} onVolumeChangeCapture={keepOneSoundtrack}>
         <Hero />
         <Examples />
         <Solutions />

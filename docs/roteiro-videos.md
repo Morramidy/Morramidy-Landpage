@@ -1,6 +1,6 @@
 # Morramidy | Roteiro dos vídeos
 
-A apresentação de 26 segundos tem trilha instrumental original, sem narração. A música começa ao clicar em “Ver apresentação”. As quatro demonstrações e a animação de fundo são silenciosas.
+Os seis vídeos têm trilhas instrumentais originais, sem narração. A apresentação e as quatro demonstrações tocam com som ao clicar. A animação de fundo começa no mudo e tem um botão para ativar a música. Quando outra trilha começa, a página silencia o fundo ou pausa o vídeo anterior.
 
 As telas Nexo são [conceitos fictícios](product-image-prompts.md). O aviso “Produto e dados fictícios” acompanha cada tela, inclusive na apresentação. Os valores, prazos, indicadores e aprovações servem apenas para demonstrar o funcionamento dos produtos.
 
@@ -61,7 +61,7 @@ node "$work/motion.cjs" make
 
 O Canvas compõe 30 quadros por segundo. O Sharp gera o WebP do quadro escolhido (qualidade 91). O FFmpeg recebe RGBA e codifica em H.264 High, CRF 19, preset slow, BT.709, `yuv420p` e `-movflags +faststart`.
 
-O gerador reaproveita a trilha do arquivo versionado `public/assets/motion/apresentacao.mp4`. Mantenha esse arquivo no lugar durante a regeneração. A trilha usa AAC estéreo a 48 kHz, com volume integrado de −16,7 LUFS. A batida de 128 BPM acompanha as quatro cenas de produto a partir de 6,5 s. O encerramento começa aos 21,5 s.
+O gerador copia a trilha de cada MP4 versionado em `public/assets/motion/`. Mantenha esses arquivos no lugar durante a regeneração. Todas as trilhas usam AAC estéreo a 48 kHz. A apresentação e as quatro demonstrações têm volume integrado de aproximadamente −17 LUFS. Cada demonstração tem um arranjo próprio com acentos nas trocas de legenda. A animação de fundo usa uma trilha ambiente de aproximadamente −22 LUFS.
 
 <details>
 <summary>Gerador local das quatro demos e da apresentação (Node.js)</summary>
@@ -396,9 +396,7 @@ async function encode(name){
   const proc=spawn(ffmpeg,[
     '-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba',
     '-s',W+'x'+H,'-r',String(fps),'-i','pipe:0',
-    ...(name==='apresentacao'
-      ? ['-i',path.join(out,'apresentacao.mp4'),'-map','0:v:0','-map','1:a:0','-c:a','copy']
-      : ['-an']),
+    '-i',path.join(out,name+'.mp4'),'-map','0:v:0','-map','1:a:0','-c:a','copy',
     '-vf','scale=out_color_matrix=bt709:flags=lanczos+accurate_rnd,format=yuv420p,setsar=1',
     '-c:v','libx264','-preset','slow','-crf','19','-g','90','-threads','6',
     '-pix_fmt','yuv420p','-profile:v','high','-level:v','4.0',

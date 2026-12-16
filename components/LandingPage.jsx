@@ -530,7 +530,7 @@ function Contact() {
             Você não precisa ter o escopo pronto. Na primeira conversa, vamos identificar onde o trabalho trava
             e quais sistemas precisam trocar dados.
           </p>
-          <a href="tel:+554198880068">(41) 9888-0068</a>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">Instagram @morramidy_</a>
           <ContactEmail />
         </div>
         <form
@@ -594,7 +594,6 @@ function Footer() {
           <h2>Contato</h2>
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">Instagram @morramidy_</a>
-          <a href="tel:+554198880068">(41) 9888-0068</a>
           <span>Av. Paulista, 1106 - São Paulo, SP</span>
         </div>
       </div>

@@ -1,6 +1,8 @@
 # Morramidy | Roteiro dos vídeos
 
-Os seis vídeos funcionam sem som. As telas Nexo são [conceitos fictícios](product-image-prompts.md). O aviso “Produto e dados fictícios” acompanha cada tela, inclusive na apresentação. Os valores, prazos, indicadores e aprovações servem apenas para demonstrar o funcionamento dos produtos.
+A apresentação de 26 segundos tem trilha instrumental original, sem narração. A música começa ao clicar em “Ver apresentação”. As quatro demonstrações e a animação de fundo são silenciosas.
+
+As telas Nexo são [conceitos fictícios](product-image-prompts.md). O aviso “Produto e dados fictícios” acompanha cada tela, inclusive na apresentação. Os valores, prazos, indicadores e aprovações servem apenas para demonstrar o funcionamento dos produtos.
 
 ## Abertura
 
@@ -57,9 +59,9 @@ Confira as folhas de quadros JPG em `$work`. O comando seguinte **substitui os c
 node "$work/motion.cjs" make
 ```
 
-O Canvas compõe 30 quadros por segundo. O Sharp gera o WebP do quadro escolhido (qualidade 91). O FFmpeg recebe RGBA e codifica em H.264 High, CRF 19, preset slow, BT.709, `yuv420p`, sem áudio (`-an`) e com `-movflags +faststart`.
+O Canvas compõe 30 quadros por segundo. O Sharp gera o WebP do quadro escolhido (qualidade 91). O FFmpeg recebe RGBA e codifica em H.264 High, CRF 19, preset slow, BT.709, `yuv420p` e `-movflags +faststart`.
 
-**Conferência da entrega:** decodificação local integral, inspeção de quadros e comparação dos pôsteres com os respectivos tempos. O FFprobe identificou uma única faixa de vídeo por MP4: 240 quadros em cada demo e 780 na apresentação. O índice `moov` precede `mdat` nos cinco arquivos.
+O gerador reaproveita a trilha do arquivo versionado `public/assets/motion/apresentacao.mp4`. Mantenha esse arquivo no lugar durante a regeneração. A trilha usa AAC estéreo a 48 kHz, com volume integrado de −16,7 LUFS. A batida de 128 BPM acompanha as quatro cenas de produto a partir de 6,5 s. O encerramento começa aos 21,5 s.
 
 <details>
 <summary>Gerador local das quatro demos e da apresentação (Node.js)</summary>
@@ -393,7 +395,10 @@ async function encode(name){
   const basename=path.join(__dirname,name);
   const proc=spawn(ffmpeg,[
     '-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba',
-    '-s',W+'x'+H,'-r',String(fps),'-i','pipe:0','-an',
+    '-s',W+'x'+H,'-r',String(fps),'-i','pipe:0',
+    ...(name==='apresentacao'
+      ? ['-i',path.join(out,'apresentacao.mp4'),'-map','0:v:0','-map','1:a:0','-c:a','copy']
+      : ['-an']),
     '-vf','scale=out_color_matrix=bt709:flags=lanczos+accurate_rnd,format=yuv420p,setsar=1',
     '-c:v','libx264','-preset','slow','-crf','19','-g','90','-threads','6',
     '-pix_fmt','yuv420p','-profile:v','high','-level:v','4.0',
